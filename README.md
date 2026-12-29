@@ -37,7 +37,19 @@ Game developers building repeatable browser playtests and regression checks for 
 - Chromium installed by Playwright
 - No live accounts or external game services for the first example
 
-## Patterns
+## Quickstart
+
+From the repository root:
+
+```sh
+npm install
+npx playwright install chromium
+npm test
+```
+
+The test opens a local HTML fixture directly; no web server or external service is required for the game fixture. Browser installation may require network access. The manifest pins the direct Playwright dependency; until a lockfile is committed, transitive dependency versions are not fully frozen.
+
+## Examples / Patterns
 
 ### 01 — First quest playthrough (implemented)
 
@@ -54,18 +66,6 @@ The first quest suite runs at a 320-pixel viewport and checks for horizontal ove
 ### 04 — CI headless runs (implemented foundation)
 
 [Workflow](.github/workflows/examples.yml) installs the declared Playwright test package and Chromium, then runs the first playthrough on pull requests and pushes to main. Browser coverage is Chromium-only until additional projects are deliberately configured.
-
-## Quickstart
-
-From the repository root:
-
-```sh
-npm install
-npx playwright install chromium
-npm test
-```
-
-The test opens a local HTML fixture directly; no web server or external service is required for the game fixture. Browser installation may require network access. The manifest pins the direct Playwright dependency; until a lockfile is committed, transitive dependency versions are not fully frozen.
 
 ## Repository layout
 
@@ -101,6 +101,18 @@ playwright-cookbook/
 4. Add an integration recipe that runs against an explicitly configured local game build.
 5. Expand browser coverage only when the CI runtime and test matrix are maintained.
 
+## Validation
+
+See the workflow and test-boundary notes below. Fixture tests do not prove production authorization or fulfillment.
+
+## Performance and operational limits
+
+The current workflow runs one Chromium-based fixture suite on the configured self-hosted runner. It does not establish cross-browser coverage, device GPU performance, large-scale parallelism, mobile rendering, or production service reliability. Narrow-viewport, keyboard, and visible-control assertions cover only the cases actually implemented; expand the test matrix when the runtime and device evidence are maintained.
+
+## Security
+
+Treat browser traces, screenshots, console logs, and network captures as potentially sensitive: review them for tokens, personal data, access codes, and private URLs before sharing. Keep tests local/synthetic by default and do not silently retarget them at production. Assert server-authoritative state for purchases and entitlements; a visible unlock or success page is not proof of payment or authorization.
+
 ## Relationships
 
 Use this repository as the **behavioral verification layer** across the game client and backend boundaries. A passing synthetic browser test proves only the behavior of its configured fixture.
@@ -121,25 +133,13 @@ Use this repository as the **behavioral verification layer** across the game cli
 
 These cookbooks are **not currently wired into one shared test harness**. Cross-repository links describe ownership and handoff contracts; an integrated pipeline still needs explicit environment provisioning, compatible test data, API contracts, and cleanup procedures.
 
-## Validation
+## Maintenance
 
-See the workflow and test-boundary notes below. Fixture tests do not prove production authorization or fulfillment.
-
-## Performance and operational limits
-
-The current workflow runs one Chromium-based fixture suite on the configured self-hosted runner. It does not establish cross-browser coverage, device GPU performance, large-scale parallelism, mobile rendering, or production service reliability. Narrow-viewport, keyboard, and visible-control assertions cover only the cases actually implemented; expand the test matrix when the runtime and device evidence are maintained.
-
-## Security
-
-Treat browser traces, screenshots, console logs, and network captures as potentially sensitive: review them for tokens, personal data, access codes, and private URLs before sharing. Keep tests local/synthetic by default and do not silently retarget them at production. Assert server-authoritative state for purchases and entitlements; a visible unlock or success page is not proof of payment or authorization.
-
+Maintained independently by ZQM Labs. The cookbook requires Node.js 20+ and pins @playwright/test 1.56.1; CI installs Chromium and runs `npx playwright test`. Add and maintain a lockfile before claiming fully reproducible transitive dependency resolution. Keep fixture tests, API authorization tests, payment-provider tests, and production certification as separate evidence categories.
 
 ## Contributing
 
 Each recipe should include a runnable fixture or clearly defined test target, exact commands, expected outcomes, known limitations, and privacy-safe artifacts. Report security issues to <zqmcomputing@gmail.com> — please do not open a public issue for those.
-## Maintenance
-
-Maintained independently by ZQM Labs. The cookbook requires Node.js 20+ and pins @playwright/test 1.56.1; CI installs Chromium and runs `npx playwright test`. Add and maintain a lockfile before claiming fully reproducible transitive dependency resolution. Keep fixture tests, API authorization tests, payment-provider tests, and production certification as separate evidence categories.
 
 ## License
 
